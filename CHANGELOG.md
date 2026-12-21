@@ -1,3 +1,9 @@
+## [0.4.6]
+### 修复
+- `sdk-sync.yml` 派发并等待模块 CI 时只查询 `workflow_dispatch` 事件，
+  避免抢到机器人 PR 触发的 `pull_request` 运行（它停在 `action_required`），
+  导致 sdk-sync 误报失败。
+
 ## [0.4.5]
 ### 变更
 - `sdk-sync.yml` 在 SDK 版本变化时会显式派发模块仓库的 `ci` 工作流并等待结果；

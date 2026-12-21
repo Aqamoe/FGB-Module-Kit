@@ -38,7 +38,7 @@ jobs:
       - name: 取同步脚本
         run: |
           curl -fsSL -o sync-sdk.mjs \
-            https://raw.githubusercontent.com/Aqamoe/FGB-Module-Kit/v0.4.5/tools/sync-sdk.mjs
+            https://raw.githubusercontent.com/Aqamoe/FGB-Module-Kit/v0.4.6/tools/sync-sdk.mjs
 
       - name: 检查新版
         id: check
@@ -111,12 +111,14 @@ jobs:
         run: |
           set -euo pipefail
           branch="${{ steps.prepare.outputs.branch }}"
-          before="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          # 只看 workflow_dispatch：PR 由机器人创建时 pull_request 事件可能生成
+          # 停在 action_required 的运行，不能把它当成我们刚派发的 CI。
+          before="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci --event workflow_dispatch --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
           gh workflow run ci --repo "$GITHUB_REPOSITORY" --ref "$branch"
 
           ci_id=""
           for i in $(seq 1 30); do
-            ci_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+            ci_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci --event workflow_dispatch --branch "$branch" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
             if [ -n "$ci_id" ] && [ "$ci_id" != "$before" ]; then break; fi
             sleep 2
           done
